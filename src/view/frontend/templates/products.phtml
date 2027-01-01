@@ -1,0 +1,50 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * @author      Andreas Knollmann
+ * @copyright   Copyright (c) 2014-2026 Softwareentwicklung Andreas Knollmann
+ * @license     http://www.opensource.org/licenses/mit-license.php MIT
+ */
+
+use Hyva\Theme\Model\ViewModelRegistry;
+use Hyva\Theme\ViewModel\ProductListItem;
+use Infrangible\CatalogProductListBlock\Block\Products;
+use Magento\Catalog\Block\Product\ReviewRendererInterface;
+use Magento\Framework\Escaper;
+use Magento\Framework\View\Element\AbstractBlock;
+
+/** @var Products $block */
+/** @var Escaper $escaper */
+/** @var ViewModelRegistry $viewModels */
+
+$itemRenderer = $block->getLayout()->getBlock('product_list_item');
+
+if (! $itemRenderer instanceof AbstractBlock) {
+    return;
+}
+
+/** @var ProductListItem $productListItem */
+$productListItem = $viewModels->require(ProductListItem::class);
+
+$titleId = 'title-' . str_replace('.', '-', (string)$block->getNameInLayout());
+?>
+<section class="catalog-product-list-block" aria-labelledby="<?= $escaper->escapeHtmlAttr($titleId) ?>">
+    <h2 id="<?= $escaper->escapeHtmlAttr($titleId) ?>" class="catalog-product-list-block-title">
+        <?= $escaper->escapeHtml($block->getTitle()) ?>
+    </h2>
+    <div class="catalog-product-list-block-products">
+        <?php foreach ($block->getProducts() as $product): ?>
+            <?= /* @noEscape */ $productListItem->getItemHtmlWithRenderer(
+                $itemRenderer,
+                $product,
+                $block,
+                'grid',
+                ReviewRendererInterface::SHORT_VIEW,
+                'category_page_grid',
+                false
+            ) ?>
+        <?php endforeach; ?>
+    </div>
+</section>
